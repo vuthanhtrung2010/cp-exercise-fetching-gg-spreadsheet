@@ -74,10 +74,11 @@ Format: `username:password` (one per line)
 
 ### Password Mapping
 
-If a student enters their **password** instead of their **username** in the Google Form's SBD field, the tool will automatically map it back to their username:
+Students must enter their **password** (submission code) in the Google Form's SBD / Mã nộp bài field. The tool automatically maps the password back to their username:
 
 - Form entry: `secretpass123` → Mapped to: `student1`
 - Files will be saved with the correct username: `[random][student1][problem].ext`
+- Entering a **username** directly (e.g. `student1` instead of `secretpass123`) or an unrecognized code will be rejected and skipped.
 
 **Important**: Each password must be unique. The tool will exit with an error if duplicate passwords are detected in `users.txt`.
 

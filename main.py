@@ -160,16 +160,13 @@ if contest_id:
 else:
     print(f"Using random ID: {file_id}")
 
-# Read users.txt file and load it into a dict
-# Also create reverse mapping: password -> username
-users = {}  # username -> password
+# Read users.txt file and create mapping: password -> username
 password_to_username = {}  # password -> username (for mapping)
 if os.path.exists("users.txt"):
     with open("users.txt", "r", encoding="utf-8") as f:
         for line in f:
             if line.strip():
                 username, password = line.strip().split(":", 1)
-                users[username] = password
                 
                 # Check for duplicate passwords
                 if password in password_to_username:
@@ -179,7 +176,7 @@ if os.path.exists("users.txt"):
                 
                 password_to_username[password] = username
 
-    print(f"Loaded {len(users)} users with unique passwords")
+    print(f"Loaded {len(password_to_username)} users with unique passwords")
 else:
     print("No users.txt file found, proceeding without user authentication.")
     exit(1)
@@ -246,12 +243,10 @@ def run_collect(incremental=False):
         except (ValueError, IndexError):
             continue
         
-        # Map password to username if the SBD is a password
-        actual_username = sbd
-        if sbd in password_to_username:
-            actual_username = password_to_username[sbd]
-        elif sbd not in users:
+        # Require the submission code (SBD) to match a password in users.txt
+        if sbd not in password_to_username:
             continue
+        actual_username = password_to_username[sbd]
         
         mabai = row[idx_mabai].strip() if idx_mabai < len(row) else ""
         lang = row[idx_lang].strip() if idx_lang < len(row) else ""
@@ -392,13 +387,11 @@ def run_cleanup(incremental=False):
             skipped_count += 1
             continue
         
-        # Map password to username if the SBD is a password
-        actual_username = sbd
-        if sbd in password_to_username:
-            actual_username = password_to_username[sbd]
-        elif sbd not in users:
+        # Require the submission code (SBD) to match a password in users.txt
+        if sbd not in password_to_username:
             skipped_count += 1
             continue
+        actual_username = password_to_username[sbd]
         
         mabai = row[idx_mabai].strip().upper() if idx_mabai < len(row) else ""
         if not mabai:
